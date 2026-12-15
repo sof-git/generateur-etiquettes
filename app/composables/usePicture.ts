@@ -23,21 +23,19 @@ export const usePicture = () => {
     }),
   );
 
-  const cropperImg = useState<IImage>("cropper-image", () => ({
+  const cropperImg:IImage = reactive({
     id: 0,
     src: "",
     file: null,
     name: "",
-  }));
+  });
   const file: Ref<File | null> = ref<File | null>(null);
-  const croppedImage = useState<IImage>("exportImage", () =>
-    reactive({
-      id: 0,
-      src: "",
-      file: null,
-      name: "",
-    }),
-  );
+  const croppedImage =  reactive({
+    id: 0,
+    src: "",
+    file: null,
+    name: "",
+  });
   const picturesList = useState<IImage[]>("pictures-list", () => []);
 
   const cropCanvas = ref<HTMLCanvasElement | null>(null);
@@ -62,7 +60,32 @@ export const usePicture = () => {
       labels.value--;
     }
   };
+  const applyPicture = async (
+  cropperType: CropType,
+  name: string,
+  target: IImage,
+) => {
+  const source = cropCanvas.value
 
+  if (!source || !name) return
+
+  const data = await renderImage(
+    source,
+    {
+      crop: cropperType,
+      addName: true,
+      fontSizeRatio: 0.18,
+      bottomOffsetRatio: 0.08,
+    },
+    name,
+  )
+
+  if (!data) return
+
+  target.src = data
+  target.name = name
+  target.file = null
+}
 const addPictureToArray = async (
   cropperType: CropType,
   name: string,
@@ -86,9 +109,9 @@ const addPictureToArray = async (
 
   if (!data) return
 
-  croppedImage.value.src = data
-  croppedImage.value.name = name
-  croppedImage.value.file = null
+  croppedImage.src = data
+  croppedImage.name = name
+  croppedImage.file = null
 
   list.push({
     id: nextPictureId.value++,
@@ -140,8 +163,9 @@ const addPictureToArray = async (
     croppedImage,
     change,
     picturesList,
-    addPictureToArray,
+    //addPictureToArray,
     selectPicture,
+    applyPicture,
     removePicture,
   };
 };

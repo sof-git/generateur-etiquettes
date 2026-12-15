@@ -13,7 +13,7 @@
                 class="cropper"
                 :canvas="true"
                 :src="cropperImg.src as string"
-                :stencil-component="CircleStencil"
+                :stencil-component="stencil"
                 :stencil-props="{
                   aspectRatio: 10 / 12,
                 }"
@@ -39,18 +39,9 @@
             <v-btn
               class="bg-secondary"
               :disabled="!cropperImg.src && !cropperImg.name"
-              @click="
-                cropperImg.src
-                  ? addPictureToArray(
-                      'circle',
-                      cropperImg.name,
-                      picturesList,
-                    )
-                  : null
-              "
+              @click="updatePicture"
               >Ajouter la photo
-            </v-btn
-            >
+            </v-btn>
             <v-btn :disabled="!cropperImg.src" color="primary">
               <a :href="croppedImage.src as string" download="croppedImage.png">
                 Exporter
@@ -69,16 +60,32 @@
 </template>
 
 <script setup lang="ts">
-import { Cropper, CircleStencil } from "vue-advanced-cropper";
+import { Cropper, CircleStencil, RectangleStencil } from "vue-advanced-cropper";
+const props = defineProps(["stencil"])
+const stencil = props.stencil === "circle" ? CircleStencil : RectangleStencil;
 const {
   cropperImg,
   change,
   croppedImage,
-  addPictureToArray,
   picturesList,
   file,
+  labelImg,
+  applyPicture
 } = usePicture();
+const { pictureTemplate } = useResident();
 const { onFileChange } = useUpload();
+const updatePicture = async () => {
+  const target =
+    props.stencil === 'circle'
+      ? labelImg.value
+      : pictureTemplate.value
+
+  await applyPicture(
+    props.stencil,
+    cropperImg.name,
+    target,
+  )
+}
 </script>
 
 <style scoped>

@@ -37,7 +37,7 @@
         </div>      
       </v-col>
         <v-navigation-drawer width="450" permanent location="right">
-          <PictureCropper/>
+          <PictureCropper stencil="circle"/>
         </v-navigation-drawer>
     </v-row>
   </v-container>

@@ -32,58 +32,38 @@
         </v-btn>           
       </v-col>
     </v-row>
-    <v-row>
-      <v-col cols="auto">
-        <v-sheet elevation="2">
-          <v-tabs v-model="tab" class="bg-navBackground">
-            <v-tab value="placemat">page 1</v-tab>
-            <v-tab value="pictures">page 2</v-tab>
-          </v-tabs>
-            <v-divider></v-divider>
-            <v-tabs-window v-model="tab">
-              <v-tabs-window-item value="placemat">
-                <div ref="sheetRef1">
-                  <tableSheet/>
-                </div>
-              </v-tabs-window-item>
-              <v-tabs-window-item value="pictures">
-                <div ref="sheetRef2">
-                  <pictureSheet />
-                </div>
-              </v-tabs-window-item>
-            </v-tabs-window>
-        </v-sheet>
-      </v-col>
-      <v-col cols="4">
-        <v-card data-html2canvas-ignore class="px-5 d-flex flex-column align-center">
-          <v-card-title class="text-center"> Résident </v-card-title>
-          <v-img
-            elevation="5"
-            class="border-thin"
-            :src="residentPicture.src as string"
-            width="300"
-            height="300"
-          ></v-img>
-          <div class="w-100">
-            <v-file-input
-              v-model="file"
-              label="Choisissez une photo"
-              accept="image/*"
-              @change="onFileChange(residentPicture, file)"
-            />
-
-            <v-text-field
-              v-model="residentPicture.name"
-              label="Ajouter le nom"
-            />
-          </div>
-
-          <v-card-actions data-html2canvas-ignore class="w-100 justify-center">
-            <v-btn color="primary" :disabled="residentPicture.name ? false : true" @click="addResident(residentPicture,residentsPictureList)"> Créer </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-    </v-row>
+<v-row>
+  <v-col cols="12" sm="auto" class="order-2">
+    <v-sheet elevation="2">
+      <v-tabs v-model="tab" class="bg-navBackground">
+        <v-tab value="placemat">page 1</v-tab>
+        <v-tab value="pictures">page 2</v-tab>
+      </v-tabs>
+        <v-divider></v-divider>
+        <v-tabs-window v-model="tab">
+          <v-tabs-window-item value="placemat">
+            <div ref="sheetRef1">
+              <tableSheet/>
+            </div>
+          </v-tabs-window-item>
+          <v-tabs-window-item value="pictures">
+            <div ref="sheetRef2">
+              <pictureSheet stencil="square"/>
+            </div>
+          </v-tabs-window-item>
+        </v-tabs-window>
+    </v-sheet>
+  </v-col>
+  <v-col cols="12" md="4" class="order-1">
+    <v-card data-html2canvas-ignore class="px-5 d-flex flex-column align-center">
+      <v-card-title class="text-center"> Résident </v-card-title>
+        <PictureCropper/>
+      <v-card-actions data-html2canvas-ignore class="w-100 justify-center">
+        <v-btn color="primary" :disabled="residentPicture.name ? false : true" @click="addResident(residentPicture,residentsPictureList)"> Créer </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-col>
+</v-row>
   </v-container>
 </template>
 

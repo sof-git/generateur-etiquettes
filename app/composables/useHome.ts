@@ -9,6 +9,7 @@ export const useHome = () => {
     "menu",
     () => "labels",
   );
+  const drawer = ref(false)
   const navigation = ref<Menu[]>([
     {
       value: "labels",
@@ -23,5 +24,6 @@ export const useHome = () => {
     homeTitle,
     menu,
     navigation,
+    drawer
   };
 };
