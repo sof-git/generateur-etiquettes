@@ -1,37 +1,82 @@
 <template>
-  <v-container>
-    <v-row class="justify-center">
-      <v-col cols="auto">
-        <div data-html2canvas-ignore class="text-headline-large">{{ title }}</div>
-      </v-col>
-    </v-row>
-    <v-row>
-      <PicturesList data-html2canvas-ignore :pictures-list="residentsPictureList" :originalImage="pictureTemplate"/>
-    </v-row>
-    <v-row>
-      <v-col cols="auto">
-        <ColorPicker data-html2canvas-ignore/>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col cols="auto">
-        <v-btn
-          color="primary"
-          @click="generatePdf"
-        ><div v-if="!exportLoading">
-          Exporter en PDF
-        </div>
-        <div v-else>
-          export en cours 
-          <v-progress-circular
-            v-if="exportLoading"
-            color="primary"
-            indeterminate>
-          </v-progress-circular>
-        </div>
-        </v-btn>           
-      </v-col>
-    </v-row>
+  <v-layout class="editor-layout">
+
+    <!-- Drawer gauche -->
+  <v-navigation-drawer
+    location="left"
+    :width="mdAndUp ? 360 : '90vw'"
+    :permanent="mdAndUp"
+    :temporary="!mdAndUp"
+    :model-value="mdAndUp || drawerOpen"
+    @update:model-value="drawerOpen = $event"
+  >
+    <div class="pa-2"
+    data-html2canvas-ignore
+    >
+      
+      <PictureCropper />
+    </div>
+  </v-navigation-drawer>
+
+    <!-- Contenu principal -->
+    <v-main class="editor-main">
+      <v-container fluid>
+
+        <!-- Titre -->
+        <v-row align="center">
+          <v-col cols="auto">
+            <v-btn
+              v-if="!mdAndUp"
+              icon="mdi-menu"
+              variant="text"
+              @click="drawerOpen = !drawerOpen"
+            />
+          </v-col>
+
+          <v-col>
+            <div
+              data-html2canvas-ignore
+              class="text-headline-large"
+            >
+              {{ title }}
+            </div>
+          </v-col>
+        </v-row>
+
+        <!-- Bibliothèque d'images -->
+        <v-row>
+          <v-col cols="12">
+            <PicturesList
+              data-html2canvas-ignore
+              :pictures-list="residentsPictureList"
+              :original-image="pictureTemplate"
+            />
+          </v-col>
+        </v-row>
+
+        <!-- Paramètres et export -->
+        <v-row align="center">
+          <v-col cols="12" md="6" lg="4">
+            <ColorPicker data-html2canvas-ignore />
+            <v-btn
+              class="mt-5"
+              color="primary"
+              block
+              :loading="exportLoading"
+              :disabled="exportLoading"
+              data-html2canvas-ignore
+              @click="generatePdf"
+            >
+              Exporter en PDF
+            </v-btn>
+          </v-col>
+
+          <v-col cols="12" md="6" lg="4">
+          </v-col>
+        </v-row>
+
+        <!-- Prévisualisation des feuilles -->
+        <!-- Prévisualisation des feuilles -->
 <v-row>
   <v-col cols="12" sm="auto" class="order-2">
     <v-sheet elevation="2">
@@ -54,20 +99,20 @@
         </v-tabs-window>
     </v-sheet>
   </v-col>
-  <v-col cols="12" md="4" class="order-1">
-    <v-card data-html2canvas-ignore class="px-5 d-flex flex-column align-center">
-      <v-card-title class="text-center"> Résident </v-card-title>
-        <PictureCropper/>
-      <v-card-actions data-html2canvas-ignore class="w-100 justify-center">
-        <v-btn color="primary" :disabled="residentPicture.name ? false : true" @click="addResident(residentPicture,residentsPictureList)"> Créer </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-col>
 </v-row>
-  </v-container>
+
+      </v-container>
+    </v-main>
+
+  </v-layout>
 </template>
 
 <script setup lang="ts">
+
+const { mdAndUp } = useDisplay()
+
+const drawerOpen = ref(false)
+
 const { title, residentPicture, residentsPictureList, file, addResident,pictureTemplate,switchPage,tab } = useResident();
 const { onFileChange } = useUpload();
 const { exportPdf,exportLoading } = usePdfExport();
@@ -101,10 +146,36 @@ const sheetRef2 = ref<HTMLElement | null>(null)
 
 </script>
 
-<style lang="css" scoped>
-.sheet {
-  padding: 7mm;
+<style scoped>
+
+.editor-layout {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.editor-main {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Zone de prévisualisation */
+.preview-shell {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Défilement horizontal sur les petits écrans */
+.sheet-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Dimensions physiques A4 portrait : conservées */
+.sheet-capture {
   width: 210mm;
   height: 297mm;
+  flex: 0 0 auto;
 }
+
 </style>
